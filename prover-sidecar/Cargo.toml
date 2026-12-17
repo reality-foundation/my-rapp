@@ -1,0 +1,10 @@
+# Workspace for the ZK prover sidecar (doc/zk-prover-sidecar-design.md).
+#
+# `methods` (the RISC Zero guest embedding wasmi) is excluded from the default workspace so
+# cargo doesn't try to build the riscv guest as a host crate; the sidecar depends on it by
+# path. Building requires the risc0 toolchain (`rzup install`) — real zkVM proving is the
+# only backend; there is no dev/mock mode.
+[workspace]
+resolver = "2"
+members = ["wasm-exec", "sidecar"]
+exclude = ["methods"]

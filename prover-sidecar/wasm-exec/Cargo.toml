@@ -1,0 +1,14 @@
+[package]
+name = "wasm-exec"
+version = "0.1.0"
+edition = "2021"
+description = "Shared WASM execution + commitment conventions: runs natively in the sidecar dev backend and in-circuit in the RISC Zero guest"
+
+[dependencies]
+wasmi = "0.36"
+sha2 = "0.10"
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+wat = "1"

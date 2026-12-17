@@ -1,0 +1,16 @@
+# RISC Zero methods crate: compiles the guest (methods/guest) to a riscv ELF at build time and
+# exports WASM_INTERP_ELF + WASM_INTERP_ID. Excluded from the default workspace because it
+# needs the risc0 toolchain (`rzup install`); pulled in by `sidecar --features risc0`.
+[package]
+name = "wasm-interp-methods"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[build-dependencies]
+risc0-build = "1.2"
+
+[package.metadata.risc0]
+methods = ["guest"]
+
+[workspace]

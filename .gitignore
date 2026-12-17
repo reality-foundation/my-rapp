@@ -1,0 +1,8 @@
+target/
+project/target/
+project/project/
+prover-sidecar/target/
+lib/*.jar
+.idea/
+.bsp/
+.DS_Store

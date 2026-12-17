@@ -1,0 +1,43 @@
+What's attached (my-rapp.zip, 166 MB)
+- lib/reality-combined-assembly-0.45.0+17-0eac290a.jar: Reality built from commit 0eac290a
+  of our zk-sidecar-fixes branch. This is a branch build, not a tagged release yet.
+- prover-sidecar/: source of the prover and verifier (Rust, RISC Zero), same commit, with
+  its full README.
+- wasm/my_policy.wasm: a small eligibility policy with two functions,
+  eligible(age, score) and in_region(country).
+- src/test/scala/ProofBindingSuite.scala: the minimal example you asked for.
+- An rApp, a client, a Dockerfile and a compose file for a local three-node cluster.
+
+The minimal example (no cluster needed)
+  1. Install a JDK (17+), sbt, Rust, and the RISC Zero toolchain:
+       curl -L https://risczero.com/install | bash && rzup install
+  2. Terminal 1:  cd prover-sidecar && cargo run --release
+  3. Terminal 2:  sbt test
+
+The test makes a real zkVM proof of eligible(25, 700) and then verifies the same proof bytes
+against several claims. It passes for output 1 and fails when only the claimed output is
+flipped to 0. It also fails for other inputs, another function, another module digest, and
+truncated proof bytes. A second test does the same for a string input, in_region("DE").
+Each proof takes about half a minute on an Apple silicon laptop.
+
+The API, if you want to call it directly: the sidecar is one HTTP service. POST /jobs proves,
+POST /verify takes the proof bytes plus the three public values (module digest, input
+commitment, output commitment) and answers valid true or false. The commitment formulas are
+in prover-sidecar/README.md under "Commitment conventions".
+
+Using your own policy
+Replace wasm/my_policy.wasm, describe your exported functions in src/main/scala/MyRapp.scala,
+and change the function names in the test. The top-level README.md walks through it, and
+also through running the policy on a local cluster where the nodes prove each execution and
+put the proofs on chain.
+
+Things to know up front
+- Your module must have no imports (no WASI) and be deterministic.
+- Inputs are integers or bytes (a string is passed as bytes). Outputs are integers.
+- Inputs and outputs are public. The proof shows the module was run on them; it hides nothing.
+- Verify with the same sidecar build that proved. The zkVM program's id is part of what is
+  verified, and it differs between builds and machines.
+- I have run all of this on Apple silicon. x86 Linux should work (and has been tested before) but I have not this exact example on it since I built this on my mac. Follow the README to see how to build for linux.
+- The keys in keys/ are development keys (password "password"), for a local cluster only.
+
+If anything in the README does not work on your machine, send us the output and we'll help.

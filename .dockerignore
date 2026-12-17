@@ -1,0 +1,6 @@
+# Not needed by the node image. prover-sidecar/ is large once built.
+# target/ is not listed: the image copies this project's jar from it.
+prover-sidecar/
+project/target/
+.idea/
+.bsp/

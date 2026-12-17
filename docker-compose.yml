@@ -1,0 +1,56 @@
+# Three nodes, each an L0 and an L1 in one process. Every node sends its proof jobs to the
+# prover sidecar running on the host at port 9020.
+x-node: &node
+  build: .
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  networks:
+    - rapp
+
+x-env: &env
+  GENESIS_HOST: genesis
+  CL_WASM_PATH: wasm/my_policy.wasm
+  CL_PROVER_URL: http://host.docker.internal:9020
+  CL_PROVER_DEADLINE_SECONDS: 1800
+
+services:
+  genesis:
+    <<: *node
+    environment:
+      <<: *env
+      NODE_TYPE: genesis
+      SELF_HOST: genesis
+      # the chain accepts proofs of one zk guest, fixed when the chain is created: the one the sidecar reports
+      CL_ZK_GUEST_IMAGE_ID: from-sidecar
+    ports: ["9000:9000", "9010:9010"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/cluster/info"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  validator1:
+    <<: *node
+    environment:
+      <<: *env
+      NODE_TYPE: validator1
+      SELF_HOST: validator1
+    depends_on:
+      genesis:
+        condition: service_healthy
+    ports: ["9040:9040", "9050:9050"]
+
+  validator2:
+    <<: *node
+    environment:
+      <<: *env
+      NODE_TYPE: validator2
+      SELF_HOST: validator2
+    depends_on:
+      genesis:
+        condition: service_healthy
+    ports: ["9060:9060", "9070:9070"]
+
+networks:
+  rapp:
